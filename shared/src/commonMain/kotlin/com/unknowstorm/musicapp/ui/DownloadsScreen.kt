@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -155,4 +156,37 @@ fun DownloadsContent(downloads: DownloadManager, audio: AudioBackend, modifier: 
             }
         }
     }
+}
+
+/**
+ * The "Download" row of the player menu: the whole row is one tap target (like "Lyrics" and "Track details").
+ * Not saved -> starts saving and closes the menu; saving -> cancels; saved -> a check, nothing to do.
+ */
+@Composable
+fun DownloadMenuItem(track: Track, downloads: DownloadManager, onDone: () -> Unit) {
+    val items by downloads.items.collectAsState()
+    val active by downloads.progress.collectAsState()
+    val key = downloads.keyOf(track)
+    val progress = active[key]
+    val saved = items.any { downloads.keyOf(it) == key }
+    DropdownMenuItem(
+        text = { Text(S.download) },
+        leadingIcon = {
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                when {
+                    saved -> CheckIcon(Modifier.size(22.dp), MaterialTheme.colorScheme.primary)
+                    progress != null -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    else -> DownloadIcon(Modifier.size(22.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
+        onClick = {
+            when {
+                saved -> Unit
+                progress != null -> downloads.cancel(key)
+                else -> downloads.download(track)
+            }
+            onDone()
+        },
+    )
 }

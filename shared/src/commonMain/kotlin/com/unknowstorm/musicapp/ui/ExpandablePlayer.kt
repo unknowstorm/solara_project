@@ -822,17 +822,7 @@ private fun FullContent(
                                 // that the author allowed to download
                                 val canDownload = currentTrack.provider == ProviderId.JAMENDO && currentTrack.downloadable != false
                                 if (canDownload) {
-                                    // DownloadButton keeps its own state (progress / saved), so it is used as is.
-                                    // Fixed 48dp slot: the icon stays in the same column as the other menu icons.
-                                    Row(
-                                        Modifier.padding(end = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                            DownloadButton(currentTrack, dl)
-                                        }
-                                        Text(S.download, style = MaterialTheme.typography.bodyLarge)
-                                    }
+                                    DownloadMenuItem(currentTrack, dl) { menuOpen = false }
                                 } else {
                                     // Nothing to download for this track: keep the item, but dimmed and inactive
                                     DropdownMenuItem(
