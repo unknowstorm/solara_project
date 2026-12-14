@@ -121,7 +121,9 @@ class DownloadManager(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                platform.toast(S.downloadFailed)
+                // The reason goes to the log and to the message, so that a failure is not silent
+                println("Solara downloads: ${track.provider}:${track.id} failed: ${e::class.simpleName}: ${e.message}")
+                platform.toast("${S.downloadFailed} (${e.message?.take(60) ?: e::class.simpleName})")
             } finally {
                 jobs.remove(key)
                 _progress.update { it - key }
@@ -148,6 +150,7 @@ class DownloadManager(
     private suspend fun fetch(track: Track, key: String) {
         val source = providers.firstOrNull { it.id == track.provider } as? DownloadSource
         val url = source?.resolveDownload(track)
+        println("Solara downloads: ${track.provider}:${track.id} url=${url?.substringBefore('?')}")
         if (url == null) {
             platform.toast(S.downloadNotAllowed)
             return
